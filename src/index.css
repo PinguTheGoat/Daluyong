@@ -1,72 +1,223 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   Daluyong Atmospheric Glass System — Windy 3D HUD × Apple Weather Bento
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+  --surface-canvas: #040b16;
+  --surface-panel: #071222;
+  --surface-elevated: #0a182c;
+  --surface-subtle: rgba(255, 255, 255, 0.06);
+
+  --text-primary: #f4f8ff;
+  --text-secondary: #b7c6db;
+  --text-muted: #7f94b2;
+  --text-on-accent: #04101f;
+
+  --border-hairline: rgba(255, 255, 255, 0.09);
+  --border-control: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(255, 255, 255, 0.24);
+
+  --accent-solid: #38bdf8;
+  --accent-solid-hover: #7dd3fc;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --accent-text: #7dd3fc;
+  --accent-ring: #7dd3fc;
+
+  /* Status Tokens (WCAG AA compliant on dark glass) */
+  --status-normal-solid: #10b981;
+  --status-normal-soft: rgba(16, 185, 129, 0.15);
+  --status-normal-border: rgba(16, 185, 129, 0.38);
+  --status-normal-text: #6ee7b7;
+
+  --status-watch-solid: #f59e0b;
+  --status-watch-soft: rgba(245, 158, 11, 0.16);
+  --status-watch-border: rgba(245, 158, 11, 0.42);
+  --status-watch-text: #fcd34d;
+
+  --status-advisory-solid: #f97316;
+  --status-advisory-soft: rgba(249, 115, 22, 0.18);
+  --status-advisory-border: rgba(249, 115, 22, 0.45);
+  --status-advisory-text: #fdba74;
+
+  --status-danger-solid: #ef4444;
+  --status-danger-soft: rgba(239, 68, 68, 0.2);
+  --status-danger-border: rgba(239, 68, 68, 0.48);
+  --status-danger-text: #fca5a5;
+
+  /* Condition-reactive atmospheric glows */
+  --atmo-glow-normal: radial-gradient(900px 520px at 20% -5%, rgba(14, 165, 233, 0.22), transparent 65%),
+    radial-gradient(700px 420px at 85% 10%, rgba(16, 185, 129, 0.12), transparent 60%);
+  --atmo-glow-watch: radial-gradient(900px 520px at 20% -5%, rgba(245, 158, 11, 0.2), transparent 65%),
+    radial-gradient(700px 420px at 85% 10%, rgba(14, 165, 233, 0.15), transparent 60%);
+  --atmo-glow-advisory: radial-gradient(900px 520px at 20% -5%, rgba(249, 115, 22, 0.24), transparent 65%),
+    radial-gradient(700px 420px at 85% 10%, rgba(14, 165, 233, 0.12), transparent 60%);
+  --atmo-glow-danger: radial-gradient(900px 520px at 20% -5%, rgba(239, 68, 68, 0.28), transparent 65%),
+    radial-gradient(700px 420px at 85% 10%, rgba(249, 115, 22, 0.14), transparent 60%);
+
+  --shadow-border: 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+html {
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  scroll-padding-block-start: 84px;
+  background-color: var(--surface-canvas);
+  color: var(--text-primary);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
 body {
-  margin: 0;
-  font-family: Arial, Helvetica, sans-serif;
-  overflow: hidden;
+  background: linear-gradient(180deg, #040b16 0%, #071426 55%, #040b16 100%);
+  background-attachment: fixed;
+  color: var(--text-primary);
 }
 
-.header {
-  padding: 10px;
-  background-color: firebrick;
-  color: #fff;
-  position: fixed;
-  top: 0;
-  right: 0;
-  left: 0;
-  z-index: 100;
+/* Thin, unobtrusive scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
 }
 
-.header h1 {
-  font-size: 25px;
-  padding: 0;
-  margin: 0;
-  text-align: center;
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
 }
 
-.map {
-  width: 100vw;
-  height: 100vh;
-  position: relative;
+*::-webkit-scrollbar-track {
+  background: transparent;
 }
 
-.location-icon {
-  font-size: 2rem;
-  color: red;
+*::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
 }
 
-.loader {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
+:focus-visible {
+  outline: 2px solid var(--accent-ring);
+  outline-offset: 2px;
 }
 
-.loader img {
-  width: 400px;
+/* Typography helpers */
+.font-display {
+  font-family: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
 }
 
-.loader h1 {
-  margin-top: -100px;
+.font-mono-num {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
 }
 
-.location-info {
-  position: absolute;
-  top: 80px;
-  right: 50px;
-  width: 400px;
-  min-height: 200px;
-  padding: 20px;
-  background-color: rgba(0, 0, 0, 0.6);
-  border-radius: 10px;
-  font-size: 18px;
-  color: #fff;
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
-.location-info ul {
-  list-style-type: none;
-  padding: 0;
+/* Authentic Apple Weather Frosted Glass Surfaces */
+.glass-card {
+  background: rgba(8, 19, 36, 0.68);
+  backdrop-filter: blur(24px) saturate(145%);
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    0 24px 48px -18px rgba(0, 0, 0, 0.65);
 }
 
-.location-info li {
-  padding: 5px 0;
+.glass-hud {
+  background: rgba(7, 17, 33, 0.74);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 18px 40px -12px rgba(0, 0, 0, 0.75);
+}
+
+.glass-pill {
+  background: rgba(7, 17, 33, 0.76);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 12px 28px -8px rgba(0, 0, 0, 0.65);
+}
+
+.btn-press {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 150ms ease-out,
+    background-color 150ms ease-out,
+    border-color 150ms ease-out,
+    color 150ms ease-out,
+    box-shadow 150ms ease-out;
+}
+
+.btn-press:not(:disabled):active {
+  transform: scale(0.96);
+}
+
+.scroll-contain {
+  overscroll-behavior: contain;
+}
+
+/* MapLibre GL Dark Glass Overrides */
+.maplibregl-map {
+  font-family: inherit;
+}
+
+.maplibregl-ctrl-attrib {
+  background: rgba(7, 17, 33, 0.65) !important;
+  color: rgba(183, 198, 219, 0.8) !important;
+  backdrop-filter: blur(8px);
+  border-radius: 8px 0 0 0 !important;
+  font-size: 10px !important;
+}
+
+.maplibregl-ctrl-attrib a {
+  color: #7dd3fc !important;
+}
+
+.maplibregl-popup-content {
+  background: rgba(7, 17, 33, 0.9) !important;
+  color: #f4f8ff !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  backdrop-filter: blur(16px);
+  border-radius: 12px !important;
+  padding: 10px 12px !important;
+  box-shadow: 0 16px 32px -8px rgba(0, 0, 0, 0.7) !important;
+}
+
+.maplibregl-popup-tip {
+  border-top-color: rgba(7, 17, 33, 0.9) !important;
+  border-bottom-color: rgba(7, 17, 33, 0.9) !important;
+}
+
+@keyframes beacon-pulse {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.85;
+  }
+  70% {
+    transform: scale(1.85);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.85);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .beacon-pulse {
+    animation: beacon-pulse 2.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+  }
 }
